@@ -1,6 +1,25 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
     <xacro:include filename="$(find ar5_ccs_description)/xacro/ros2_control/tool_load.xacro"/>
+
+    <xacro:arg name="inex_left_joint_stiffness" default="100,100,100,100,50,50,50"/>
+    <xacro:arg name="inex_right_joint_stiffness" default="100,100,100,100,50,50,50"/>
+
+    <xacro:arg name="inex_servo_lookahead_s" default="0.1"/>
+    <xacro:arg name="inex_servo_damping_ratio" default="1.35"/>
+    <xacro:arg name="inex_servo_ff_filter_tau_s" default="0.025"/>
+    <xacro:arg name="inex_servo_ff_gain" default="0.75"/>
+    <xacro:arg name="inex_servo_jerk_deg_s3" default="40000"/>
+    <xacro:arg name="inex_servo_max_vel_deg_s" default="270"/>
+    <xacro:arg name="inex_servo_max_acc_deg_s2" default="5000"/>
+
+    <xacro:macro name="inex_servo_tune_param" params="name">
+        <xacro:property name="setting" value="${xacro.arg('inex_' + name)}"/>
+        <xacro:if value="${setting != ''}">
+            <param name="${name}">${setting}</param>
+        </xacro:if>
+    </xacro:macro>
+
     <xacro:macro name="inex_side_hardware_block" params="
         side
         robot_mode
@@ -18,11 +37,21 @@
         <param name="side">${side}</param>
         <param name="robot_mode">${robot_mode}</param>
         <param name="ctrl_mode">${ctrl_mode}</param>
-        <param name="joint_stiffness">100,100,100,100,50,50,50</param>
+        <xacro:property name="stiffness" value="${xacro.arg('inex_' + side + '_joint_stiffness')}"/>
+        <xacro:if value="${stiffness != ''}">
+            <param name="joint_stiffness">${stiffness}</param>
+        </xacro:if>
         <param name="manage_robot_mode">true</param>
         <param name="state_timeout_ms">${state_timeout_ms}</param>
         <param name="command_hold_timeout_ms">${command_hold_timeout_ms}</param>
         <param name="command_fault_timeout_ms">${command_fault_timeout_ms}</param>
+        <xacro:inex_servo_tune_param name="servo_lookahead_s"/>
+        <xacro:inex_servo_tune_param name="servo_damping_ratio"/>
+        <xacro:inex_servo_tune_param name="servo_ff_filter_tau_s"/>
+        <xacro:inex_servo_tune_param name="servo_ff_gain"/>
+        <xacro:inex_servo_tune_param name="servo_jerk_deg_s3"/>
+        <xacro:inex_servo_tune_param name="servo_max_vel_deg_s"/>
+        <xacro:inex_servo_tune_param name="servo_max_acc_deg_s2"/>
         <param name="rt_cpu_affinity">${cpu_affinity}</param>
         <param name="rt_priority">80</param>
         <param name="require_realtime">true</param>
