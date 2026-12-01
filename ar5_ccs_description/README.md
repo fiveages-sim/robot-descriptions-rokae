@@ -57,6 +57,12 @@ ros2 launch robot_common_launch manipulator.launch.py robot:=ar5_ccs \
 
 也可在 `robot_profile` / `robot.local.yaml` 的 `defaults.end_effectors.left` / `.right` 中配置（键名同 §2）。
 
+### AR5 CCS V2 运动学标定
+
+W2R 和 S2R 的 `robot.template.yaml` 已在 `platform` 段中预填左右臂的出厂 MDH。完成标定后，在本机 `robot.local.yaml` 中用实测值替换对应侧的 `platform.left_arm_mdh` 或 `platform.right_arm_mdh`。某侧填 `[]` 或省略该项时，也使用该侧的出厂几何参数。
+
+每侧按 J1–J7 填七行，每行只填 `[alpha, a, d]` 三个标定绝对值。`alpha` 用度，`a` 和 `d` 用毫米。MDH 角度零位偏置沿用原模型，J6 为 −90°，其他关节为 0°。
+
 ## 2. 末端执行器
 
 类型映射：`xacro/eef_type_resolver.xacro`；真机接线：`xacro/ros2_control/robot.xacro`。

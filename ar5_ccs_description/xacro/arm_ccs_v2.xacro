@@ -2,9 +2,19 @@
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="ccs_arm">
 	<!-- Shared with parent robot.xacro; enabled by OCS2 planning URDF generation. -->
 	<xacro:arg name="eef_fixed_joints" default="false"/>
+	<xacro:arg name="left_arm_mdh" default=""/>
+	<xacro:arg name="right_arm_mdh" default=""/>
+	<xacro:include filename="arm_ccs_v2_mdh.xacro"/>
 
 	<xacro:macro name="AR5_CCS_V2" params="name direction:=1 collider:=convex skin:='default'">
 		<xacro:property name="prefix" value="${name + '_' if name else ''}"/>
+		<!-- Launch passes profile rows as a semicolon-separated Xacro argument. -->
+		<xacro:property name="mdh_arg" value="${'right_arm_mdh' if name == 'right' else 'left_arm_mdh'}"/>
+		<xacro:property name="mdh_text" value="${xacro.arg(mdh_arg)}"/>
+		<xacro:property name="mdh" value="${[row.split(',') for row in mdh_text.split(';')] if mdh_text else []}"/>
+		<xacro:if value="${bool(mdh) and len(mdh) != 7}">
+			<xacro:property name="invalid_mdh" value="${xacro.fatal(mdh_arg + ': expected seven MDH rows')}" lazy_eval="false"/>
+		</xacro:if>
 		<!-- Planning keeps positive elbow flexion; visualization / ros2_control retain hardware limits. -->
 		<xacro:property name="joint4_lower" value="${0 if '$(arg eef_fixed_joints)' == 'true' else -1.0297}"/>
 		<!-- Visual skins live under ar5_ccs_description/meshes/ccs_v2/[fiveages]/ -->
@@ -43,6 +53,7 @@
 			<child link="${prefix}link1"/>
 			<limit effort="108" lower="-3.0892" upper="3.0892" velocity="3.0543261909900763"/>
 			<axis xyz="0 0 1"/>
+			<xacro:ar5_ccs_v2_joint_origin index="1" mdh="${mdh}" nominal_xyz=""/>
 		</joint>
 
 		<!-- Link 1 -->
@@ -73,7 +84,7 @@
 			<child link="${prefix}link2"/>
 			<limit effort="108" lower="-2.0769" upper="2.0769" velocity="3.0543261909900763"/>
 			<axis xyz="0 1 0"/>
-			<origin xyz="0.0 0.0 0.1745"/>
+			<xacro:ar5_ccs_v2_joint_origin index="2" mdh="${mdh}" nominal_xyz="0.0 0.0 0.1745"/>
 		</joint>
 
 		<!-- Link 2 -->
@@ -118,7 +129,7 @@
 			<child link="${prefix}link3"/>
 			<limit effort="66" lower="-3.0892" upper="3.0892" velocity="4.71238898038469"/>
 			<axis xyz="0 0 1"/>
-			<origin xyz="0.0 0.0 0.332"/>
+			<xacro:ar5_ccs_v2_joint_origin index="3" mdh="${mdh}" nominal_xyz="0.0 0.0 0.332"/>
 		</joint>
 
 		<!-- Link 3 -->
@@ -163,7 +174,7 @@
 			<child link="${prefix}link4"/>
 			<limit effort="66" lower="${joint4_lower}" upper="2.4434" velocity="5.235987755982989"/>
 			<axis xyz="0 1 0"/>
-			<origin xyz="0.0105 0.0 0.0"/>
+			<xacro:ar5_ccs_v2_joint_origin index="4" mdh="${mdh}" nominal_xyz="0.0105 0.0 0.0"/>
 		</joint>
 
 		<!-- Link 4 -->
@@ -202,7 +213,7 @@
 			<child link="${prefix}link5"/>
 			<limit effort="19" lower="-3.0892" upper="3.0892" velocity="4.1887902047863905"/>
 			<axis xyz="0 0 1"/>
-			<origin xyz="-0.0105 0.0 0.278"/>
+			<xacro:ar5_ccs_v2_joint_origin index="5" mdh="${mdh}" nominal_xyz="-0.0105 0.0 0.278"/>
 		</joint>
 
 		<!-- Link 5 -->
@@ -241,6 +252,7 @@
 			<child link="${prefix}link6"/>
 			<limit effort="19" lower="-0.85" upper="0.85" velocity="4.1887902047863905"/>
 			<axis xyz="0 1 0"/>
+			<xacro:ar5_ccs_v2_joint_origin index="6" mdh="${mdh}" nominal_xyz=""/>
 		</joint>
 
 		<!-- Link 6 -->
@@ -279,6 +291,7 @@
 			<child link="${prefix}link7"/>
 			<limit effort="19" lower="-0.85" upper="0.85" velocity="4.1887902047863905"/>
 			<axis xyz="1 0 0"/>
+			<xacro:ar5_ccs_v2_joint_origin index="7" mdh="${mdh}" nominal_xyz=""/>
 		</joint>
 
 		<!-- Link 7 -->

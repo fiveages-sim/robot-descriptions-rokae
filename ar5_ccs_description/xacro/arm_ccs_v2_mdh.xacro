@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+	<xacro:macro name="ar5_ccs_v2_joint_origin" params="index mdh nominal_xyz">
+		<xacro:if value="${not mdh and bool(nominal_xyz)}">
+			<origin xyz="${nominal_xyz}"/>
+		</xacro:if>
+		<xacro:if value="${bool(mdh)}">
+			<xacro:property name="row" value="${mdh[index - 1]}"/>
+			<xacro:if value="${len(row) != 3}">
+				<xacro:property name="invalid_row" value="${xacro.fatal('AR5 CCS V2 MDH joint ' + str(index) + ': expected [alpha_deg, a_mm, d_mm]')}" lazy_eval="false"/>
+			</xacro:if>
+			<xacro:property name="nominal_alpha_deg" value="${[0, -90, 90, -90, 90, -90, -90][index - 1]}"/>
+			<xacro:property name="alpha" value="${math.radians(float(row[0]) - nominal_alpha_deg)}"/>
+			<xacro:property name="a" value="${float(row[1]) * 0.001}"/>
+			<xacro:property name="d" value="${float(row[2]) * 0.001 - (0.1745 if index == 1 else 0)}"/>
+			<xacro:if value="${not (math.isfinite(alpha) and math.isfinite(a) and math.isfinite(d))}">
+				<xacro:property name="invalid_number" value="${xacro.fatal('AR5 CCS V2 MDH joint ' + str(index) + ': parameters must be finite')}" lazy_eval="false"/>
+			</xacro:if>
+			<xacro:property name="sa" value="${math.sin(alpha)}"/>
+			<xacro:property name="ca" value="${math.cos(alpha)}"/>
+
+			<!-- Keep the nominal joint angle offsets. In the existing URDF
+			     frames, the alpha correction rotates about +X for J1-J6.
+			     J1's URDF origin is 174.5 mm below its MDH origin. Restore that
+			     displacement in J2's parent frame to keep the URDF link frames. -->
+			<xacro:if value="${index &lt; 7}">
+				<xacro:property name="axis_z" value="${index % 2 == 1}"/>
+				<xacro:property name="y" value="${-d * sa if axis_z else d * ca}"/>
+				<xacro:property name="z" value="${(d * ca if axis_z else d * sa) + (0.1745 if index == 2 else 0)}"/>
+				<origin xyz="${a} ${y} ${z}" rpy="${alpha} 0 0"/>
+			</xacro:if>
+			<!-- J6's MDH x is URDF +Z, and J7's MDH z is URDF +X. -->
+			<xacro:if value="${index == 7}">
+				<origin xyz="${d * ca} ${d * sa} ${a}" rpy="0 0 ${alpha}"/>
+			</xacro:if>
+		</xacro:if>
+	</xacro:macro>
+</robot>
