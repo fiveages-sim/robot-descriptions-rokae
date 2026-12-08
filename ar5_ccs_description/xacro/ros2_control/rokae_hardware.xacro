@@ -18,7 +18,9 @@
         payload_end_effector_type
         load_mass
         load_cog
-        load_inertia">
+        load_inertia
+        gravity_pose_topic:=''
+        gravity_mount_rpy:=''">
         <plugin>rokae_ros2_control/RokaeHardware</plugin>
         <param name="arm_ip">${arm_ip}</param>
         <param name="ctrl_mode">${ctrl_mode}</param>
@@ -29,6 +31,11 @@
         <param name="command_filter_max_velocity">${command_filter_max_velocity}</param>
         <param name="command_filter_max_acceleration">${command_filter_max_acceleration}</param>
         <param name="command_filter_max_jerk">${command_filter_max_jerk}</param>
+
+        <xacro:if value="${gravity_pose_topic != ''}">
+            <param name="gravity_pose_topic">${gravity_pose_topic}</param>
+            <param name="gravity_mount_rpy">${gravity_mount_rpy}</param>
+        </xacro:if>
 
         <xacro:if value="${gripper_type == 'rg75'}">
             <param name="gripper_type">jodell</param>
