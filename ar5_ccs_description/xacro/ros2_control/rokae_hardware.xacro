@@ -19,6 +19,8 @@
         load_mass
         load_cog
         load_inertia
+        dynamic_gravity_enabled:=false
+        gravity_pose_source:=external
         gravity_pose_topic:=''
         gravity_mount_rpy:=''">
         <plugin>rokae_ros2_control/RokaeHardware</plugin>
@@ -32,8 +34,12 @@
         <param name="command_filter_max_acceleration">${command_filter_max_acceleration}</param>
         <param name="command_filter_max_jerk">${command_filter_max_jerk}</param>
 
-        <xacro:if value="${gravity_pose_topic != ''}">
-            <param name="gravity_pose_topic">${gravity_pose_topic}</param>
+        <xacro:if value="${dynamic_gravity_enabled}">
+            <param name="dynamic_gravity_enabled">true</param>
+            <param name="gravity_pose_source">${gravity_pose_source}</param>
+            <xacro:if value="${gravity_pose_source == 'external'}">
+                <param name="gravity_pose_topic">${gravity_pose_topic}</param>
+            </xacro:if>
             <param name="gravity_mount_rpy">${gravity_mount_rpy}</param>
         </xacro:if>
 

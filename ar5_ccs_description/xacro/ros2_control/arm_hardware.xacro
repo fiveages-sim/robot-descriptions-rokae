@@ -10,7 +10,7 @@
         command_filter_max_acceleration command_filter_max_jerk
         gripper_type gripper_pad hand_type payload_end_effector_type
         load_mass load_cog load_inertia
-        gravity_pose_topic:='' gravity_mount_rpy:=''">
+        dynamic_gravity_enabled:=false gravity_pose_source:=external gravity_pose_topic:='' gravity_mount_rpy:=''">
         <xacro:if value="${driver == 'inex'}">
             <xacro:inex_side_hardware_block
                 side="${side}" robot_mode="${robot_mode}"
@@ -35,6 +35,7 @@
                 hand_type="${hand_type}" payload_end_effector_type="${payload_end_effector_type}"
                 load_mass="${load_mass}"
                 load_cog="${load_cog}" load_inertia="${load_inertia}"
+                dynamic_gravity_enabled="${dynamic_gravity_enabled}" gravity_pose_source="${gravity_pose_source}"
                 gravity_pose_topic="${gravity_pose_topic}" gravity_mount_rpy="${gravity_mount_rpy}"/>
         </xacro:if>
     </xacro:macro>
