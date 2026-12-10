@@ -6,20 +6,22 @@
 		</xacro:if>
 		<xacro:if value="${bool(mdh)}">
 			<xacro:property name="row" value="${mdh[index - 1]}"/>
-			<xacro:if value="${len(row) != 3}">
-				<xacro:property name="invalid_row" value="${xacro.fatal('AR5 CCS V2 MDH joint ' + str(index) + ': expected [alpha_deg, a_mm, d_mm]')}" lazy_eval="false"/>
+			<xacro:if value="${len(row) != 4}">
+				<xacro:property name="invalid_row" value="${xacro.fatal('AR5 CCS V2 MDH joint ' + str(index) + ': expected [alpha_deg, a_mm, d_mm, theta_deg]')}" lazy_eval="false"/>
 			</xacro:if>
 			<xacro:property name="nominal_alpha_deg" value="${[0, -90, 90, -90, 90, -90, -90][index - 1]}"/>
 			<xacro:property name="alpha" value="${math.radians(float(row[0]) - nominal_alpha_deg)}"/>
 			<xacro:property name="a" value="${float(row[1]) * 0.001}"/>
 			<xacro:property name="d" value="${float(row[2]) * 0.001 - (0.1745 if index == 1 else 0)}"/>
-			<xacro:if value="${not (math.isfinite(alpha) and math.isfinite(a) and math.isfinite(d))}">
+			<xacro:property name="theta" value="${float(row[3])}"/>
+			<xacro:if value="${not (math.isfinite(alpha) and math.isfinite(a) and math.isfinite(d) and math.isfinite(theta))}">
 				<xacro:property name="invalid_number" value="${xacro.fatal('AR5 CCS V2 MDH joint ' + str(index) + ': parameters must be finite')}" lazy_eval="false"/>
 			</xacro:if>
 			<xacro:property name="sa" value="${math.sin(alpha)}"/>
 			<xacro:property name="ca" value="${math.cos(alpha)}"/>
 
-			<!-- Keep the nominal joint angle offsets. In the existing URDF
+			<!-- Accept theta_deg as calibration data, but keep the nominal joint
+			     angle offsets in the URDF. In the existing URDF
 			     frames, the alpha correction rotates about +X for J1-J6.
 			     J1's URDF origin is 174.5 mm below its MDH origin. Restore that
 			     displacement in J2's parent frame to keep the URDF link frames. -->
