@@ -20,8 +20,8 @@
 		left_rpy:=''
 		right_rpy:=''
 	">
-		<xacro:property name="_left_rpy" value="${left_rpy if left_rpy != '' else '-1.57 1.57 0'}"/>
-		<xacro:property name="_right_rpy" value="${right_rpy if right_rpy != '' else '1.57 1.57 0'}"/>
+		<xacro:property name="_left_rpy" value="${left_rpy if left_rpy != '' else '%s %s 0' % (-math.pi / 2, math.pi / 2)}"/>
+		<xacro:property name="_right_rpy" value="${right_rpy if right_rpy != '' else '%s %s 0' % (math.pi / 2, math.pi / 2)}"/>
 		<joint name="left_arm_base_joint" type="fixed">
 			<parent link="${parent}"/>
 			<child link="left_base_link"/>
@@ -35,7 +35,7 @@
 	</xacro:macro>
 
 	<xacro:macro name="LeftArmMount" params="parent left_xyz:='0 0.068 0' left_rpy:=''">
-		<xacro:property name="_left_rpy" value="${left_rpy if left_rpy != '' else '-1.57 1.57 0'}"/>
+		<xacro:property name="_left_rpy" value="${left_rpy if left_rpy != '' else '%s %s 0' % (-math.pi / 2, math.pi / 2)}"/>
 		<joint name="left_arm_base_joint" type="fixed">
 			<parent link="${parent}"/>
 			<child link="left_base_link"/>
