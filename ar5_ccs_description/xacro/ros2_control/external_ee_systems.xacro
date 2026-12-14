@@ -1,5 +1,6 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <xacro:include filename="$(find ruiyan_description)/xacro/ros2_control/side_systems.xacro"/>
     <xacro:include filename="$(find ar5_ccs_description)/xacro/ros2_control/end_effector_interfaces.xacro"/>
     <xacro:include filename="$(find jodell_description)/xacro/ros2_control/side_systems.xacro"/>
     <xacro:include filename="$(find changingtek_description)/xacro/ros2_control/side_systems.xacro"/>
@@ -177,6 +178,12 @@
         </xacro:if>
         <xacro:if value="${arm_driver == 'inex' and right_drive_type == 'inex_can' and (right_hand_type == 'linkerhand_o6' or right_hand_type == 'linkerhand_l6' or right_hand_type == 'linkerhand_o7')}">
             <xacro:linkerhand_inex_can_side_system side="right" hand_type="${right_hand_type}"/>
+        </xacro:if>
+        <xacro:if value="${left_drive_type == 'usb_can' and left_hand_type == 'ruiyan_h2'}">
+            <xacro:ruiyan_can_side_system side="left" can_interface="${left_ee_can_interface}" rw_rate="${left_ee_rw_rate}"/>
+        </xacro:if>
+        <xacro:if value="${right_drive_type == 'usb_can' and right_hand_type == 'ruiyan_h2'}">
+            <xacro:ruiyan_can_side_system side="right" can_interface="${right_ee_can_interface}" rw_rate="${right_ee_rw_rate}"/>
         </xacro:if>
         <xacro:if value="${left_drive_type == 'usb_can' and (left_hand_type == 'linkerhand_o6' or left_hand_type == 'linkerhand_l6' or left_hand_type == 'linkerhand_o7')}">
             <xacro:linkerhand_usb_can_side_system side="left" hand_type="${left_hand_type}" can_interface="${left_ee_can_interface}" read_tactile="${left_read_tactile}" rw_rate="${left_ee_rw_rate}"/>
