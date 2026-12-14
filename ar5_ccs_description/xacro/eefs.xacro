@@ -152,7 +152,11 @@
         </xacro:if>
 
         <xacro:if value="${hand_type == 'ruiyan_h2'}">
-            <xacro:ruiyan_h2_side side="${side}" fixed_joints="${eef_fixed_joints}"/>
+            <!-- CCS V1 left flange has the locating hole on +X instead of -X. -->
+            <xacro:arg name="arms" default="ar5_ccs_v2"/>
+            <xacro:ruiyan_h2_side side="${side}" fixed_joints="${eef_fixed_joints}"
+                hand_yaw="${pi/6 if side == 'right' else 5*pi/6}"
+                adapter_yaw="${pi if '$(arg arms)' == 'ar5_ccs' and side == 'left' else 0}"/>
         </xacro:if>
 
         <xacro:if value="${hand_type == 'xhand1'}">
