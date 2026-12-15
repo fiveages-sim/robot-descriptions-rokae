@@ -69,37 +69,37 @@ ros2 launch robot_common_launch manipulator.launch.py robot:=ar5_ccs \
 |--------|-------------|----------|------|
 | `rokae_rs485` | `hardware:=real arm_hardware_driver:=rokae` | 机械臂末端 RS-485 | 夹爪 / 手与机械臂共用 Rokae hardware system |
 | `inex_can` | `hardware:=real arm_hardware_driver:=inex` | iNexus CAN | 当前支持 LinkerHand O6/L6/O7 |
-| `inex_rs485` | `hardware:=real arm_hardware_driver:=inex` | iNexus RS-485 | 预留，尚未实现 |
-| `usb_rs485` | `hardware:=real` | 外接 USB-RS485 | 使用 `modbus_ros2_control` |
+| `inex_rs485` | `hardware:=real arm_hardware_driver:=inex` | iNexus RS-485 | RG75、AG2F90-D、LinkerHand O6/L6/O7 |
+| `usb` / `usb_rs485` | `hardware:=real` | 外接 USB-RS485 | 使用 `modbus_ros2_control` |
 | `usb_can` | `hardware:=real` | 外接 USB-CAN | 使用 `can_ros2_control` |
 | `ethernet` | `left_ee_drive_type:=ethernet` 等 | 外接以太网（整机扫描，不写 IP） | `wuji_ros2_control`；仅 `wuji_hand2` |
 
-夹爪**仅** Rokae 总线，没有外接 USB 夹爪路径。
-
 ### 2.2 类型与支持矩阵
 
-`type` / `left_type` / `right_type` 与 `xacro/eef_type_resolver.xacro` 一致。列名对应 §2.1（`rokae 485` = 默认空键 / `hardware:=real`，臂体 RS485）。
+用 `type` 指定双侧末端，或用 `left_type` 和 `right_type` 分别指定。真机使用 `hardware:=real`，按表中驱动键设置各侧的 `left_ee_drive_type` 和 `right_ee_drive_type`。
 
-| Type key | 产品 | `rokae 485` | `usb` | `usb_can` | `ethernet` |
-|----------|------|:-------:|:-----:|:---------:|:---------:|
-| `rg75` | Jodell RG75 | ✅ | — | — | — |
-| `rg75_heavy` | Jodell RG75 + heavy pad | ✅ | — | — | — |
-| `erg32` | Jodell ERG32（旋转 + 夹爪，2-DOF） | ✅ | — | — | — |
-| `ag2f90`, `ag2f90_d` | ChangingTek AG2F90-D（`pad:=default`，与 m6_ccs 一致） | ✅ | — | — | — |
-| `ag2f90_c`, `ag2f90_c_soft` | ChangingTek AG2F90-C | ✅ | — | — | — |
-| `ag2f120s` | ChangingTek AG2F120S | ✅ | — | — | — |
-| `ag2f120s_d` | ChangingTek AG2F120S-D | ✅ | — | — | — |
-| `linkerhand_o6` / `l6` / `o7` | LinkerHand | ✅ | ✅ | ✅ | — |
-| `xhand1` | XHand1 | — | ✅ | — | — |
-| `dh_3_7` | DH-Robotics DH-3-7 | — | ✅ | — | — |
-| `wuji_hand2` | Wuji Hand2（舞肌） | — | — | — | ✅ |
+| Type key | 产品 | `rokae_rs485` | `inex_rs485` | `inex_can` | `usb` | `usb_can` | `ethernet` |
+|---|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| `rg75` | Jodell RG75 | ✅ | ✅ | — | ✅ | — | — |
+| `rg75_heavy` | Jodell RG75 + heavy pad | ✅ | ✅ | — | ✅ | — | — |
+| `erg32` | Jodell ERG32（旋转 + 夹爪，2-DOF） | ✅ | — | — | — | — | — |
+| `ag2f90` / `ag2f90_d` | ChangingTek AG2F90-D | ✅ | ✅ | — | ✅ | — | — |
+| `ag2f90_c` / `ag2f90_c_soft` | ChangingTek AG2F90-C | ✅ | — | — | ✅ | — | — |
+| `ag2f120s` / `ag2f120s_d` | ChangingTek AG2F120S / AG2F120S-D | ✅ | — | — | — | — | — |
+| `linkerhand_o6` / `linkerhand_l6` / `linkerhand_o7` | LinkerHand | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+| `ruiyan_h2` | 睿研 H2（RY-H2-W0611） | — | — | — | — | ✅ | — |
+| `freedom_v1` | Freedom V1 | — | — | — | ✅ | ✅ | — |
+| `freedom_v2` | Freedom V2 | — | — | — | ✅ | — | — |
+| `inspire_e2` / `inspire_f2` | Inspire RH56E2 / RH56F2 | — | — | — | ✅ | ✅ | — |
+| `xhand1` | XHand1 | — | — | — | ✅ | — | — |
+| `theohand_std16a` | TheoHand STD16A | — | — | — | ✅ | — | — |
+| `dh_3_7` | DH-Robotics DH-3-7 | — | — | — | ✅ | — | — |
+| `wuji_hand2` | Wuji Hand2（舞肌） | — | — | — | — | — | ✅ |
 
-要点：
-
+- H2 使用经典 CAN 1 Mbit/s。双手的电机 ID 均为 1～6，`left_ee_can_interface` 和 `right_ee_can_interface` 应分别连接两条独立总线。
 - **`dh_3_7`** — 使用 `type:=dh_3_7`，或分别设置 `left_type` / `right_type`。真机末端仅支持 `usb` / `usb_rs485`；左右手各 7 轴，默认从站号均为 1。串口和从站号配置见 [DH-3-7 配置说明](../../../common/gripper/dh_description/README.md#5-robot-integration)。
 
-- **夹爪** — 当前主要使用 `rokae_rs485`；其他链路保留统一分发接口并逐步适配。
-- **LinkerHand** — 可选 `rokae_rs485`、`inex_can`、`usb_rs485` 或 `usb_can`。外接驱动启用时 Rokae 侧 `hand_type` 置空，避免双驱动。
+- **LinkerHand** — 可选 `rokae_rs485`、`inex_rs485`、`inex_can`、`usb_rs485` 或 `usb_can`。外接驱动启用时 Rokae 侧 `hand_type` 置空，避免双驱动。
 - **XHand1** — 与 LinkerHand L6 共用 ChangingTek AG2F90-C 法兰；仿真可展开，真机走 `usb` / `usb_rs485`。
 - **`wuji_hand2`** — 官方 mount 直接固定在 TCP 上（`R_x(π)`，手指 +Z 与 TCP +Z 重合）。仅 **`ethernet`**：手包 `side_systems` 按 `hand_side` 扫描，不要在 `robot.local.yaml` 写地址。臂仍 `hardware:=real`，手不走 RS485/USB/CAN。`left_ee_rw_rate` / `right_ee_rw_rate` 可覆盖手侧 `rw_rate`（未写默认 **200**）。仿真直接 `type:=wuji_hand2`。
 - **`type:=left` / `right`** — 只选单臂拓扑，不是末端键。
