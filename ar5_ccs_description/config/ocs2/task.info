@@ -69,7 +69,7 @@ ddp
 
 mpc
 {
-    timeHorizon                     1.0     ; [s] 保留精定位配置的预测时域
+    timeHorizon                     0.35     ; [s] 自适应正向积分的预测时域
     solutionTimeWindow              0.2     ; [s]
     coldStart                       false
 
@@ -83,9 +83,10 @@ mpc
 
 rollout
 {
-    AbsTolODE                       1e-5
-    RelTolODE                       1e-3
+    AbsTolODE                       3e-7
+    RelTolODE                       3e-5
     timeStep                        1e-2
+    ; timeStep 是初始步长。收紧正向积分容差以减少近限位保持时的波动。
     integratorType                  ODE45
     maxNumStepsPerSecond            100000
     checkNumericalStability         false
@@ -147,28 +148,29 @@ endEffector
     dualArmMode true
     leftArm
     {
-        muPosition      10.0
-        muOrientation   5.0
+        muPosition      25.0
+        muOrientation   7.0
     }
     rightArm
     {
-        muPosition      10.0
-        muOrientation   5.0
+        muPosition      25.0
+        muOrientation   7.0
     }
 }
 
+; 限位代价仅作用于预测过程，降低终端位姿权重以减轻近限位时的竞争。
 finalEndEffector
 {
     dualArmMode true
     leftArm
     {
-        muPosition      20.0
-        muOrientation   5.0
+        muPosition      5.0
+        muOrientation   1.0
     }
     rightArm
     {
-        muPosition      20.0
-        muOrientation   5.0
+        muPosition      5.0
+        muOrientation   1.0
     }
 }
 
@@ -176,8 +178,10 @@ finalEndEffector
 jointPositionLimits
 {
     activate                        true
-    mu                              1e-3
+    mu                              1.3e-3
     delta                           1e-3
+    penaltyType                     smoothThresholdBarrier
+    activationDistance              0.20    ; rad，仅手臂关节在靠近上下限时激活
 }
 
 ; 速度上下限为 14 维列向量 (i,0)，以软惩罚实现，并非硬裁剪。
@@ -255,17 +259,24 @@ selfCollision
     }
 }
 
-; HOME 关节参考：软拉向 controller HOME（home_1，或 home_joint_reference / home_joint_reference_id）。
+; 每轮 MPC 将指向 controller HOME 的关节误差投影到各臂零空间，作为输入速度参考。
 ; 双臂全部纳入；excludeJointIndices 为 arm 状态索引。
 ; fiveages_s2r / WCE3 等分体 ocs2_arm_controller 也加载本文件（robot_name:=ar5_ccs）。
 homeJointReference
 {
+    mode                            nullSpaceVelocity
+    nullSpaceGain                   0.3     ; 1/s
+    maxNullSpaceVelocity            0.15    ; rad/s，按整臂等比限幅
+    nullSpaceDeadband               0.02    ; rad，投影后误差的连续死区
+    minFadeScale                    0.2     ; 到位后保留的速度比例
+    singularityThreshold            0.02    ; 最小奇异值低于此值时平滑降权
     activate                        true
     activateDefault                 true
-    mu                              1e-3
-    fadeDistanceOff                 0.02
+    mu                              1e-3    ; 仅 mode=jointPosition 时生效
+    fadeMode                        perArm  ; 双臂耦合时共用较大的系数
+    fadeDistanceOff                 0.03
     fadeDistanceOn                  0.15
-    fadeAngleOffDeg                 2.0
+    fadeAngleOffDeg                 3.0
     fadeAngleOnDeg                  15.0
     excludeJointIndices
     {

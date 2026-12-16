@@ -2,20 +2,35 @@
 
 珞石 AR5 CCS 双臂 URDF / ros2_control 描述包（同一包覆盖 CCS 与 CCS V2）。模型在 **`xacro/`**。OCS2 规划 URDF 由 `xacro/robot.xacro` 生成。`xacro/eefs.xacro` 亦被 `fiveages_w2r_description` 复用。
 
-AR5 CCS 分体 OCS2 配置集中在本包 `config/ocs2`，W2R 与 WCE3 共用 `task.info`（EEF 精定位）和 `task_tcp.info`（TCP 跟踪）。参数分别取自 W2R / WCE3 的 `fixed_base.info` 和 `fixed_base_tcp.info`，状态与输入仅包含 `[左臂7 | 右臂7]` 共 14 个关节。保留输入代价、双臂末端跟踪、关节位置/速度限位、自碰撞及 `homeJointReference`（默认开启，软拉向 controller `home_1`），不引入全身模式约束。
+AR5 CCS 分体 OCS2 配置集中在本包 `config/ocs2`，W2R 与 WCE3 共用 `task.info`（EEF 精定位）和 `task_tcp.info`（TCP 遥操作快速跟随）。分体模式独立设置跟踪权重和积分参数，状态与输入仅包含 `[左臂7 | 右臂7]` 共 14 个关节。保留输入代价、双臂末端跟踪、关节位置/速度限位、自碰撞及 `homeJointReference`（默认开启，参考 controller `home_1`），不引入全身模式约束。
 
 | 参数 | `task.info` | `task_tcp.info` |
 |------|-------------|-----------------|
-| 预测时域 | 1.0 s | 0.4 s |
-| R scaling | 0.05 | 0.001 |
-| 每臂 R 对角值（J1–J7） | 0.5, 0.5, 0.5, 0.5, 0.1, 0.1, 0.1 | 同左 |
-| 末端过程权重（位置/姿态） | 100 / 50 | 10 / 5 |
-| 末端终端权重（位置/姿态） | 200 / 100 | 20 / 10 |
+| HOME 引导 | `nullSpaceVelocity` | `nullSpaceVelocity` |
+| `nullSpaceGain` (s⁻¹) | 0.3 | 0.15 |
+| `maxNullSpaceVelocity` (rad/s) | 0.15 | 0.10 |
+| `nullSpaceDeadband` (rad) | 0.02 | 0.03 |
+| `minFadeScale` | 0.2 | 0.0 |
+| 预测时域 | 0.35 s | 0.4 s |
+| 正向积分 | 自适应 ODE45，初始步长 10 ms | 自适应 ODE45 |
+| 正向积分绝对 / 相对容差 | 3e-7 / 3e-5 | 1e-6 / 1e-4 |
+| 关节位置限位权重 | 1.3e-3 | 2e-3 |
+| R scaling | 0.001 | 0.001 |
+| 每臂 R 对角值（J1–J7） | 0.85, 0.85, 0.85, 0.85, 1, 1, 1 | 0.5, 0.5, 0.5, 0.5, 0.1, 0.1, 0.1 |
+| 末端过程权重（位置/姿态） | 25 / 7 | 50 / 10 |
+| 末端终端权重（位置/姿态） | 5 / 1 | 5 / 1 |
 | 关节软限速 | ±1.07 rad/s | J1–J4：±2.07；J5–J7：±2.57 rad/s |
+
+分体 EEF 和 TCP 控制在每次求解前，用当前关节构型和各臂末端雅可比计算一次 HOME 零空间速度，叠加到原有输入参考上。预测时域内该速度保持不变。它只在当前构型下一阶保持末端位姿，仍需由 MPC 跟踪末端目标、处理关节限位和自碰撞。
+
+- 投影误差在 `nullSpaceDeadband` 内时，HOME 速度为零。每臂整体缩放，使任一关节的 HOME 参考速度不超过 `maxNullSpaceVelocity`。最小奇异值低于 `singularityThreshold`（0.02）时逐渐降至零。
+- 位置误差在 30 mm 以内且姿态误差在 3° 以内时，EEF 保留 20% 的 HOME 引导速度，TCP 停止 HOME 引导。双臂独立跟随时分别计算，耦合时取较大系数。`HOME_JOINT_OFF` 会在下次求解时清零 HOME 速度。
+- TCP 保留较高的过程跟踪权重和软限速，以跟随持续更新的遥操作目标。降低终端权重并收紧正向积分容差，减小接近关节限位时的保持抖动。关节限位仍是软约束。
+- 将 `homeJointReference.mode` 改为 `jointPosition` 并重新加载控制器可恢复原关节位置代价。`mu` 仅在此模式生效。
 
 WCE3 在构建时把这两份任务配置共享到其安装目录，控制器的 `robot_name` 保持 `fiveages_wce3`；规划 URDF 仍由 `fiveages_wce3_description/xacro/robot.xacro` 的 `topology:=dual` 生成，保留 ±0.068 m 的安装位置和 WCE3 躯干碰撞几何。整机包源码仅维护全身任务配置，无需修改控制器或 launch。
 
-`single.info` 提取 W2R `fixed_base.info` 的单臂 7 维参数，采用上表精定位档的权重、时域和 ±1.07 rad/s 软限速，保留 `base_link` / `link7` 坐标系。自碰撞保持原配置的关闭状态；同样启用 `homeJointReference`。不引入双臂耦合或全身约束。
+`single.info` 提取 W2R `fixed_base.info` 的单臂 7 维参数，采用独立的过程权重 100 / 50、终端权重 200 / 100、1.0 s 时域和 ±1.07 rad/s 软限速，保留 `base_link` / `link7` 坐标系。自碰撞保持原配置的关闭状态；同样启用 `homeJointReference`。不引入双臂耦合或全身约束。
 
 HOLD 可预置参考，进 OCS2 后生效：
 
