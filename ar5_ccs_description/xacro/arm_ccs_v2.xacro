@@ -174,7 +174,7 @@
 		<joint name="${prefix}joint4" type="revolute">
 			<parent link="${prefix}link3"/>
 			<child link="${prefix}link4"/>
-			<limit effort="66" lower="${joint4_lower}" upper="2.4434" velocity="5.235987755982989"/>
+			<limit effort="66" lower="${joint4_lower}" upper="2.53" velocity="5.235987755982989"/>
 			<axis xyz="0 1 0"/>
 			<xacro:ar5_ccs_v2_joint_origin index="4" mdh="${mdh}" nominal_xyz="0.0105 0.0 0.0"/>
 		</joint>
@@ -252,7 +252,7 @@
 		<joint name="${prefix}joint6" type="revolute">
 			<parent link="${prefix}link5"/>
 			<child link="${prefix}link6"/>
-			<limit effort="19" lower="-0.85" upper="0.85" velocity="4.1887902047863905"/>
+			<limit effort="19" lower="-0.8725" upper="0.8725" velocity="4.1887902047863905"/>
 			<axis xyz="0 1 0"/>
 			<xacro:ar5_ccs_v2_joint_origin index="6" mdh="${mdh}" nominal_xyz=""/>
 		</joint>
@@ -291,7 +291,7 @@
 		<joint name="${prefix}joint7" type="revolute">
 			<parent link="${prefix}link6"/>
 			<child link="${prefix}link7"/>
-			<limit effort="19" lower="-0.85" upper="0.85" velocity="4.1887902047863905"/>
+			<limit effort="19" lower="-0.8725" upper="0.8725" velocity="4.1887902047863905"/>
 			<axis xyz="1 0 0"/>
 			<xacro:ar5_ccs_v2_joint_origin index="7" mdh="${mdh}" nominal_xyz=""/>
 		</joint>
