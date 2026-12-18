@@ -18,7 +18,7 @@
 			<xacro:property name="invalid_mdh" value="${xacro.fatal(mdh_arg + ': expected seven MDH rows')}" lazy_eval="false"/>
 		</xacro:if>
 		<!-- Planning keeps positive elbow flexion; visualization / ros2_control retain hardware limits. -->
-		<xacro:property name="joint4_lower" value="${0 if '$(arg eef_fixed_joints)' == 'true' else -1.0297}"/>
+		<xacro:property name="joint4_lower" value="${-0.2 if '$(arg eef_fixed_joints)' == 'true' else -1.0297}"/>
 		<!-- Visual skins live under ar5_ccs_description/meshes/ccs_v2/[fiveages]/ -->
 		<xacro:property name="visual_subdir" value="ccs_v2/"/>
 		<xacro:if value="${skin == 'fiveages'}">
